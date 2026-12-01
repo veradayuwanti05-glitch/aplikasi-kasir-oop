@@ -1,0 +1,33 @@
+body {
+    background: linear-gradient(135deg, #eef6f4 0%, #f8fafc 100%);
+    min-height: 100vh;
+    color: #1e293b;
+}
+
+.topbar-app {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.box-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.login-box {
+    max-width: 400px;
+    margin: 70px auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.table thead th {
+    background-color: #f1f5f9;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}

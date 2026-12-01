@@ -76,4 +76,31 @@ class Barang extends IndukData
         $id = (int)$id;
         return $this->koneksi->query("DELETE FROM barang WHERE id = $id");
     }
+    public function transaksiJual($barangId, $qty)
+    {
+        $id = (int)$barangId;
+        $jumlah = (int)$qty;
+
+        if ($jumlah <= 0) {
+            return ["ok" => false, "pesan" => "Jumlah beli harus lebih dari 0."];
+        }
+
+        $cek = $this->koneksi->query("SELECT nama_barang, stok FROM barang WHERE id = $id");
+        $item = $cek ? $cek->fetch_assoc() : null;
+
+        if (!$item) {
+            return ["ok" => false, "pesan" => "Barang tidak ditemukan."];
+        }
+
+        if ($jumlah > (int)$item['stok']) {
+            return ["ok" => false, "pesan" => "Stok " . $item['nama_barang'] . " tidak cukup (sisa: " . $item['stok'] . ")."];
+        }
+
+        $update = $this->koneksi->query("UPDATE barang SET stok = stok - $jumlah WHERE id = $id");
+        if ($update) {
+            return ["ok" => true, "pesan" => "Transaksi berhasil. Stok " . $item['nama_barang'] . " berkurang " . $jumlah . "."];
+        }
+
+        return ["ok" => false, "pesan" => "Gagal memproses transaksi."];
+    }
 }

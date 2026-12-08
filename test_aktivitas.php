@@ -16,6 +16,7 @@ $itemPertama->transaksiJual(1, 1);
 $itemKedua->catatAktivitas("Periksa label harga barang kedua");
 
 $vendorSatu->catatKiriman("PT Maju Jaya", 10);
+$vendorSatu->catatKiriman("CV Berkah Jaya", 25);
 
 echo "<h3>Riwayat Item Pertama</h3>";
 foreach ($itemPertama->tampilkanRiwayatAktivitas() as $log) {

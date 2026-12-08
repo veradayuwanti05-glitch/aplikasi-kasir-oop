@@ -1,9 +1,12 @@
 <?php
 
-require_once 'induk.php';
+require_once __DIR__ . '/induk.php';
+require_once __DIR__ . '/MencatatAktivitas.php';
 
 class Barang extends IndukData
 {
+    use MencatatAktivitas;
+
     private $koneksi;
 
     public function __construct($db)
@@ -56,7 +59,11 @@ class Barang extends IndukData
         $harga = (int)$harga;
         $stok = (int)$stok;
 
-        return $this->koneksi->query("INSERT INTO barang (kategori_id, supplier_id, nama_barang, harga, stok) VALUES ($kat_id, $sup_id, '$nama', $harga, $stok)");
+        $hasil = $this->koneksi->query("INSERT INTO barang (kategori_id, supplier_id, nama_barang, harga, stok) VALUES ($kat_id, $sup_id, '$nama', $harga, $stok)");
+        if ($hasil) {
+            $this->catatAktivitas("Simpan barang baru: $nama (stok $stok, harga $harga)");
+        }
+        return $hasil;
     }
 
     public function ubah($id, $kat_id, $sup_id, $nama, $harga, $stok)
@@ -68,20 +75,30 @@ class Barang extends IndukData
         $harga = (int)$harga;
         $stok = (int)$stok;
 
-        return $this->koneksi->query("UPDATE barang SET kategori_id=$kat_id, supplier_id=$sup_id, nama_barang='$nama', harga=$harga, stok=$stok WHERE id=$id");
+        $hasil = $this->koneksi->query("UPDATE barang SET kategori_id=$kat_id, supplier_id=$sup_id, nama_barang='$nama', harga=$harga, stok=$stok WHERE id=$id");
+        if ($hasil) {
+            $this->catatAktivitas("Update barang ID $id menjadi $nama (stok $stok, harga $harga)");
+        }
+        return $hasil;
     }
 
     public function hapus($id)
     {
         $id = (int)$id;
-        return $this->koneksi->query("DELETE FROM barang WHERE id = $id");
+        $hasil = $this->koneksi->query("DELETE FROM barang WHERE id = $id");
+        if ($hasil) {
+            $this->catatAktivitas("Hapus barang ID $id");
+        }
+        return $hasil;
     }
+
     public function transaksiJual($barangId, $qty)
     {
         $id = (int)$barangId;
         $jumlah = (int)$qty;
 
         if ($jumlah <= 0) {
+            $this->catatAktivitas("Transaksi gagal: qty $jumlah tidak valid untuk barang ID $id");
             return ["ok" => false, "pesan" => "Jumlah beli harus lebih dari 0."];
         }
 
@@ -89,18 +106,23 @@ class Barang extends IndukData
         $item = $cek ? $cek->fetch_assoc() : null;
 
         if (!$item) {
+            $this->catatAktivitas("Transaksi gagal: barang ID $id tidak ketemu");
             return ["ok" => false, "pesan" => "Barang tidak ditemukan."];
         }
 
         if ($jumlah > (int)$item['stok']) {
+            $this->catatAktivitas("Transaksi gagal: stok " . $item['nama_barang'] . " kurang (minta $jumlah, sisa " . $item['stok'] . ")");
             return ["ok" => false, "pesan" => "Stok " . $item['nama_barang'] . " tidak cukup (sisa: " . $item['stok'] . ")."];
         }
 
         $update = $this->koneksi->query("UPDATE barang SET stok = stok - $jumlah WHERE id = $id");
         if ($update) {
+            $sisa = (int)$item['stok'] - $jumlah;
+            $this->catatAktivitas("Jual " . $item['nama_barang'] . " sebanyak $jumlah (sisa stok $sisa)");
             return ["ok" => true, "pesan" => "Transaksi berhasil. Stok " . $item['nama_barang'] . " berkurang " . $jumlah . "."];
         }
 
+        $this->catatAktivitas("Transaksi gagal saat update stok " . $item['nama_barang']);
         return ["ok" => false, "pesan" => "Gagal memproses transaksi."];
     }
 }
